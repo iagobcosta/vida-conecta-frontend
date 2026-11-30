@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Alert } from '../../../components/Alert'
 import { AppointmentStatusBadge } from '../../../components/Badge'
@@ -17,7 +17,7 @@ import { useToastStore } from '../../../stores/toastStore'
 import { getAppointment, completeAppointment } from '../../scheduling/api'
 import { createClinicalNote, listClinicalNotes } from '../../ehr/api'
 import { createPrescription, listPrescriptions } from '../../prescription/api'
-import { requestVideoToken } from '../api'
+import { reportVideoSession, requestVideoToken } from '../api'
 import { JitsiMeeting } from '../components/JitsiMeeting'
 import { getJitsiDomain, isPublicMeetJitsi, jitsiRoomUrl } from '../lib/jitsiConfig'
 
@@ -29,6 +29,7 @@ export function ConsultationPage() {
   const pushToast = useToastStore((state) => state.push)
   const [inCall, setInCall] = useState(false)
   const [roomName, setRoomName] = useState<string | null>(null)
+  const callCompletedRef = useRef(false)
   const [note, setNote] = useState('')
   const [medication, setMedication] = useState('')
   const [dosage, setDosage] = useState('')
@@ -98,6 +99,8 @@ export function ConsultationPage() {
   const completeMutation = useMutation({
     mutationFn: () => completeAppointment(appointmentId),
     onSuccess: async () => {
+      callCompletedRef.current = true
+      void reportVideoSession(appointmentId, 'COMPLETED').catch(() => undefined)
       await queryClient.invalidateQueries({ queryKey: queryKeys.appointments })
       await queryClient.invalidateQueries({ queryKey: queryKeys.appointment(appointmentId) })
       await queryClient.invalidateQueries({ queryKey: queryKeys.unreadNotifications })
@@ -105,7 +108,14 @@ export function ConsultationPage() {
     },
   })
 
+  function reportSession(event: 'JOINED' | 'DROPPED') {
+    void reportVideoSession(appointmentId, event).catch(() => undefined)
+  }
+
   function leaveCall() {
+    if (!callCompletedRef.current) {
+      reportSession('DROPPED')
+    }
     setInCall(false)
     setRoomName(null)
   }
@@ -228,7 +238,13 @@ export function ConsultationPage() {
               </Button>
             </div>
             {!needsExternalTab ? (
-              <JitsiMeeting roomName={roomName} displayName={displayName} onLeft={leaveCall} />
+              <JitsiMeeting
+                roomName={roomName}
+                displayName={displayName}
+                onJoined={() => reportSession('JOINED')}
+                onLeft={leaveCall}
+                onFailed={() => reportSession('DROPPED')}
+              />
             ) : (
               <div className="flex aspect-video min-h-[220px] items-center justify-center rounded-lg bg-slate-900 px-4 text-center text-sm text-slate-300">
                 Embed desabilitado neste domínio. Abra a sala em nova aba (um participante faz login

@@ -72,6 +72,17 @@ export function formatCpfInput(value: string) {
     .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
 }
 
+export function maskCpf(value: string | null | undefined) {
+  if (!value) {
+    return null
+  }
+  const digits = value.replace(/\D/g, '')
+  if (digits.length < 5) {
+    return '***.***.***-**'
+  }
+  return `${digits.slice(0, 3)}.***.***-${digits.slice(-2)}`
+}
+
 export function formatPhoneInput(value: string) {
   const digits = value.replace(/\D/g, '').slice(0, 11)
   if (digits.length <= 10) {

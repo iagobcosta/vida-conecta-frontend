@@ -9,7 +9,7 @@ import { EmptyState } from '../../../components/EmptyState'
 import { PageHeader } from '../../../components/PageHeader'
 import { Spinner } from '../../../components/Spinner'
 import { errorMessage } from '../../../lib/errors'
-import { formatDateTime, formatRelativeTime, joinWindowLabel, roleLabel } from '../../../lib/formatters'
+import { formatDateTime, formatRelativeTime, joinWindowLabel, maskCpf, roleLabel } from '../../../lib/formatters'
 import { queryKeys } from '../../../services/queryKeys'
 import { useAuthStore } from '../../../stores/authStore'
 import { listAppointments } from '../../scheduling/api'
@@ -76,7 +76,7 @@ export function HomePage() {
 
       {user?.cpf ? (
         <Alert className="mb-6">
-          CPF na conta: {user.cpf}. O número completo fica só no servidor, mascarado nesta tela.
+          CPF na conta: {maskCpf(user.cpf)}. O número completo fica só no servidor.
         </Alert>
       ) : null}
 

@@ -3,6 +3,8 @@ import { AppLayout } from './AppLayout'
 import { AuthLayout } from './AuthLayout'
 import { GuestOnly, RequireAuth, RequireRole } from './guards'
 import { LoginPage } from '../features/auth/pages/LoginPage'
+import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage'
+import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage'
 import { RegisterPage } from '../features/auth/pages/RegisterPage'
 import { AdminRegisterPage } from '../features/auth/pages/AdminRegisterPage'
 import { CompleteDoctorPage } from '../features/auth/pages/CompleteDoctorPage'
@@ -20,13 +22,15 @@ import { NotificationsPage } from '../features/notification/pages/NotificationsP
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<GuestOnly />}>
-        <Route element={<AuthLayout />}>
+      <Route element={<AuthLayout />}>
+        <Route element={<GuestOnly />}>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
           <Route path="/cadastro" element={<RegisterPage />} />
           <Route path="/cadastro/admin" element={<AdminRegisterPage />} />
           <Route path="/cadastro/medico" element={<CompleteDoctorPage />} />
         </Route>
+        <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
       </Route>
 
       <Route element={<RequireAuth />}>

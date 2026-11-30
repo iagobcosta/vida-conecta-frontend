@@ -8,23 +8,29 @@ import { loadJitsiScript, type JitsiMeetExternalApi } from '../lib/loadJitsiScri
 type JitsiMeetingProps = {
   roomName: string
   displayName: string
+  onJoined?: () => void
   onLeft?: () => void
+  onFailed?: () => void
 }
 
 const MIN_EMBED_WIDTH = 320
 const DEFAULT_HEIGHT = 480
 
-export function JitsiMeeting({ roomName, displayName, onLeft }: JitsiMeetingProps) {
+export function JitsiMeeting({ roomName, displayName, onJoined, onLeft, onFailed }: JitsiMeetingProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<JitsiMeetExternalApi | null>(null)
+  const onJoinedRef = useRef(onJoined)
   const onLeftRef = useRef(onLeft)
+  const onFailedRef = useRef(onFailed)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState<string | null>(null)
   const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
+    onJoinedRef.current = onJoined
     onLeftRef.current = onLeft
-  }, [onLeft])
+    onFailedRef.current = onFailed
+  }, [onJoined, onLeft, onFailed])
 
   useEffect(() => {
     let cancelled = false
@@ -89,6 +95,7 @@ export function JitsiMeeting({ roomName, displayName, onLeft }: JitsiMeetingProp
         const handleJoined = () => {
           if (!cancelled) {
             setStatus('ready')
+            onJoinedRef.current?.()
           }
         }
 
@@ -108,6 +115,7 @@ export function JitsiMeeting({ roomName, displayName, onLeft }: JitsiMeetingProp
           if (!cancelled) {
             setStatus('error')
             setError('Falha de conexão com a sala de vídeo. Tente novamente.')
+            onFailedRef.current?.()
           }
         }
 

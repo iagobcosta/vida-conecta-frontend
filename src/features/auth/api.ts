@@ -6,16 +6,27 @@ import type {
   DoctorInvitePreviewResponse,
   DoctorInviteResponse,
   InviteDoctorRequest,
+  ForgotPasswordRequest,
   LoginRequest,
   ManagedDoctorResponse,
   MeResponse,
+  MessageResponse,
   RegisterAdminRequest,
   RegisterRequest,
+  ResetPasswordRequest,
   TokenResponse,
 } from '../../types/api'
 
 export function login(payload: LoginRequest) {
   return apiClient<TokenResponse>('/api/v1/auth/login', { method: 'POST', body: payload })
+}
+
+export function requestPasswordReset(payload: ForgotPasswordRequest) {
+  return apiClient<MessageResponse>('/api/v1/auth/forgot-password', { method: 'POST', body: payload })
+}
+
+export function resetPassword(payload: ResetPasswordRequest) {
+  return apiClient<MessageResponse>('/api/v1/auth/reset-password', { method: 'POST', body: payload })
 }
 
 export function register(payload: RegisterRequest) {

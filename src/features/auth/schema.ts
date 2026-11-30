@@ -35,6 +35,24 @@ export const completeDoctorSchema = z.object({
 
 export type CompleteDoctorFormValues = z.infer<typeof completeDoctorSchema>
 
+export const forgotPasswordSchema = z.object({
+  email: z.email('E-mail inválido'),
+})
+
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>
+
+export const resetPasswordSchema = z
+  .object({
+    password: z.string().min(8, 'A senha deve ter pelo menos 8 caracteres'),
+    confirmPassword: z.string().min(8, 'Confirme a senha'),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    message: 'As senhas não coincidem',
+    path: ['confirmPassword'],
+  })
+
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>
+
 export const inviteDoctorSchema = z.object({
   fullName: z.string().trim().min(3, 'Informe o nome do médico'),
   email: z.email('E-mail inválido'),

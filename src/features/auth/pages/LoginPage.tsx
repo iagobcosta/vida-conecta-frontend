@@ -51,6 +51,11 @@ export function LoginPage() {
         <Field id="password" label="Senha" error={form.formState.errors.password?.message}>
           <PasswordInput id="password" autoComplete="current-password" {...form.register('password')} />
         </Field>
+        <div className="flex justify-end">
+          <Link to="/esqueci-senha" className="text-sm font-medium text-teal-800 hover:underline">
+            Esqueci minha senha
+          </Link>
+        </div>
         <Button type="submit" className="w-full" disabled={mutation.isPending}>
           {mutation.isPending ? 'Entrando…' : 'Entrar'}
         </Button>
